@@ -74,6 +74,10 @@ def main():
 
     in_txt = in_txt.rstrip()
 
+    if in_txt.startswith("CUDA_VISIBLE_DEVICES"):
+        in_txt_split = in_txt.split(" ")
+        in_txt = " ".join(in_txt_split[1:])
+
     out_txt = f'			"args": "{in_txt}",\n'
 
     copy_to_clipboard(out_txt)

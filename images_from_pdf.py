@@ -8,7 +8,7 @@ from pdf2image import convert_from_path
 class Params:
     def __init__(self):
         self.cfg = ()
-        self.src_path = ''
+        self.src_path = '.'
         self.dpi = 100
 
 
@@ -27,7 +27,7 @@ def main():
 
     for pdf_path in pdf_paths:
         print('extracting images from pdf {}'.format(pdf_path))
-        pdf_name = os.path.splitext(pdf_paths[0])[0]
+        pdf_name = os.path.splitext(pdf_path)[0]
 
         pages = convert_from_path(pdf_path, params.dpi)
 

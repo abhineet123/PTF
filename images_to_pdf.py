@@ -25,7 +25,7 @@ def main():
 
     print('combining images into pdf {}'.format(image_paths))
 
-    images = [Image.open(f) for f in image_paths]
+    images = [Image.open(f).convert('RGB') for f in image_paths]
 
     pdf_path = os.path.splitext(image_paths[0])[0] + '.pdf'
 
