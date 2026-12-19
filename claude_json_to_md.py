@@ -25,6 +25,17 @@ class Params:
     in_file = "C:/Users/Tommy/Downloads/temp.json"
 
 
+def get_user_text(content):
+    if isinstance(content, str):
+        return content
+    elif isinstance(content, list):
+        composite_content = ""
+        for msg_ in content:
+            if msg_["type"] == "text":
+                composite_content += msg_["text"] + "\n"
+        return composite_content
+
+
 def main():
     params = Params()
     paramparse.process(params)
@@ -46,18 +57,42 @@ def main():
         data = json.load(in_fid)
 
     md_txt = ""
-    red_start = '<span style="color: green;">'
-    red_end = '</span>'
+    note_start = '> [!NOTE]'
+    green_start = '<span style="color: green;">'
+    green_end = '</span>'
+
+    blue_start = '<span style="color: blue;">'
+    blue_end = '</span>'
+
+    note_id = 0
+
     for msg in data["messages"]:
         content = msg['content']
         if msg["role"] == "user":
-            md_txt += f"{red_start}\n{content}\n{red_end}\n\n"
+            note_id += 1
+            md_txt += f"# Prompt {note_id}\n"
+            user_text = get_user_text(content)
+            # md_txt += f"{green_start}\n{user_text}\n{green_end}\n\n"
+            user_text = user_text.replace("\n", "  \n> ")
+            md_txt += f"{note_start}\n> {user_text}\n"
+
         elif msg["role"] == "assistant":
             for block in content:
                 if block["type"] != "text":
                     continue
-            txt = block["text"]
-            md_txt += f"\n{txt}\n\n"
+                txt = block["text"]
+                md_txt += f"\n{txt}\n\n"
+                try:
+                    citations = block["citations"]
+                except KeyError:
+                    continue
+                else:
+                    for citation in citations:
+                        cited_text = citation["cited_text"].replace("\n"," ")
+                        url = citation["url"]
+                        # md_txt += f"{blue_start}\n{cited_text}\n{blue_end}\n"
+                        # md_txt += f"\n{url}\n"
+                        md_txt += f"\n[{cited_text}]({url})\n\n"
 
     out_file = in_file.replace(".json", ".md")
     print(f'saving md {out_file}')
