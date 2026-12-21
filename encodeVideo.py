@@ -40,6 +40,7 @@ def main():
         'add_headers': 0.0,
         'remove_border': 0,
         'gif_sample': 10,
+        'gif_frames': 0,
         'rotate': 0,
         'vid_exts': ['.mkv', '.mp4', '.avi', '.mjpg', '.wmv'],
         'img_exts': ['.jpg', '.png', '.jpeg', '.tif', '.bmp'],
@@ -71,6 +72,7 @@ def main():
     remove_border = params['remove_border']
     add_audio = params['add_audio']
     gif_sample = params['gif_sample']
+    gif_frames = params['gif_frames']
 
     gif_mode = False
     if ext == 'gif':
@@ -344,7 +346,10 @@ def main():
         if not combine:
             if gif_mode:
                 import imageio
-                video_out = video_out[::gif_sample]
+                if gif_sample > 0:
+                    video_out = video_out[::gif_sample]
+                if gif_frames > 0:
+                    video_out = video_out[:gif_frames]
                 print(f'saving {len(video_out)} images as gif : {dst_path}')
                 imageio.mimsave(dst_path, video_out)
             elif use_skv:
@@ -370,7 +375,10 @@ def main():
     if combine:
         if gif_mode:
             import imageio
-            video_out = video_out[::gif_sample]
+            if gif_sample > 0:
+                video_out = video_out[::gif_sample]
+            if gif_frames > 0:
+                video_out = video_out[:gif_frames]
             print(f'saving {len(video_out)} images as gif : {dst_path}')
             imageio.mimsave(dst_path, video_out)
         elif use_skv:

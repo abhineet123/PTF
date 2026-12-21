@@ -23,6 +23,7 @@ def copy_from_clipboard():
 class Params:
     cb = 1
     in_file = "C:/Users/Tommy/Downloads/temp.json"
+    write_html = 0
 
 
 def get_user_text(content):
@@ -53,7 +54,7 @@ def main():
             json_fid.write(in_txt)
 
     print(f'loading json {in_file}')
-    with open(in_file, "r") as in_fid:
+    with open(in_file, "r", encoding="utf-8") as in_fid:
         data = json.load(in_fid)
 
     md_txt = ""
@@ -88,7 +89,7 @@ def main():
                     continue
                 else:
                     for citation in citations:
-                        cited_text = citation["cited_text"].replace("\n"," ")
+                        cited_text = citation["cited_text"].replace("\n", " ")
                         url = citation["url"]
                         # md_txt += f"{blue_start}\n{cited_text}\n{blue_end}\n"
                         # md_txt += f"\n{url}\n"
@@ -98,6 +99,9 @@ def main():
     print(f'saving md {out_file}')
     with open(out_file, "w", encoding="utf-8") as out_fid:
         out_fid.write(md_txt)
+
+    if not params.write_html:
+        return
 
     # html_txt = markdown2.markdown(md_txt)
     html_body = cmarkgfm.github_flavored_markdown_to_html(
